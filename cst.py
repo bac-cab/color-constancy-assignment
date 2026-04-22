@@ -28,7 +28,11 @@ class PolynomialColorCorrection:
         self.regressor = None
 
     def _transform_features(self, X):
-        transformed = ...
+        transformed = np.array([(X[:, 0] ** r * X[:, 1] ** g * X[:, 2] ** b) 
+                                 for r in range(self.degree + 1)
+                                 for g in range(self.degree + 1)
+                                 for b in range(self.degree + 1)
+                                 if r + g + b <= self.degree and (r, g, b) != (0, 0, 0)]).T
         return transformed
 
     def fit(self, src, dst):
@@ -103,7 +107,7 @@ class RootPolynomialColorCorrection:
 
     def _transform_features(self, X):
         """Transform input features using root-polynomial terms"""
-        transformed = ...
+        transformed = np.array([(X[:, 0] ** r * X[:, 1] ** g * X[:, 2] ** b) ** (1./ (r + g + b) if r + g + b > 0 else 1) for r in range(self.degree + 1) for g in range(self.degree + 1) for b in range(self.degree + 1) if r + g + b <= self.degree and (r, g, b) != (0, 0, 0)]).T
         return transformed
 
     def fit(self, src, dst):
@@ -178,7 +182,7 @@ class ScalableRationalColorCorrection:
     
     def _transform_features(self, X):
         """Transform input features using scalable-rational terms"""
-        transformed = ...
+        transformed = np.array([(X[:, 0] ** r * X[:, 1] ** g * X[:, 2] ** b) / (X.sum(axis=1) + self.eps) ** (r + g + b - 1) for r in range(self.degree + 1) for g in range(self.degree + 1) for b in range(self.degree + 1) if r + g + b <= self.degree and (r, g, b) != (0, 0, 0)]).T
         return transformed
     
     def fit(self, src, dst):

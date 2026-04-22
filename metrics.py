@@ -1,6 +1,8 @@
 import numpy as np
 from _deltaE import DeltaE
 
+eps = 1e-10
+
 class ColorCorrectionMetrics:
     @staticmethod
     def angular_error(predicted, target):
@@ -14,8 +16,15 @@ class ColorCorrectionMetrics:
         Returns:
             ndarray: Angles in degrees, shape predicted.shape[:-1].
         """
-        angle_deg = ...
-        return angle_deg
+        v1 = np.asarray(predicted, dtype=np.float64)
+        v2 = np.asarray(target, dtype=np.float64)
+        dot_prod = np.sum(v1 * v2, axis=-1)
+        norm_v1 = np.linalg.norm(v1, axis=-1)
+        norm_v2 = np.linalg.norm(v2, axis=-1)
+        
+        cos_theta = np.clip(dot_prod / (norm_v1 * norm_v2 + eps), -1.0, 1.0)
+        
+        return np.arccos(cos_theta) * (180.0 / np.pi)
 
 
     @staticmethod
@@ -30,8 +39,15 @@ class ColorCorrectionMetrics:
         Returns:
             ndarray: Shape predicted.shape[:-1], angles in degrees.
         """
-        angle_deg = ...
-        return angle_deg
+        v1 = np.asarray(predicted / target, dtype=np.float64)
+        v2 = np.asarray(np.ones_like(v1), dtype=np.float64)
+        dot_prod = np.sum(v1 * v2, axis=-1)
+        norm_v1 = np.linalg.norm(v1, axis=-1)
+        norm_v2 = np.linalg.norm(v2, axis=-1)
+        
+        cos_theta = np.clip(dot_prod / (norm_v1 * norm_v2 + eps), -1.0, 1.0)
+        
+        return np.arccos(cos_theta) * (180.0 / np.pi)
 
 
     @staticmethod
